@@ -1,0 +1,8 @@
+{
+  "appId": "com.sabahiyat.app",
+  "appName": "صباحيات",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#17384c"
+  }
+}

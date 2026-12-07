@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1b3f52">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>صباحيات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@700&family=El+Messiri:wght@700&family=Reem+Kufi:wght@700&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: gentle, reverent, warm — a morning greeting from family to family
+   IDEA: a dawn album of prayer cards; open it, today's card is waiting
+   PICTURE: today's card, large, ready to send
+   COLOUR and TYPE: dawn gradient band, deep green ink, gold accent; Aref Ruqaa titles, Tajawal text
+   LAYOUT: dawn header with date + today's card, then tabs, filters, card grid, settings */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#0e1513);--card:light-dark(#fff,#16201d);--ink:light-dark(#17241f,#eee8dc);--mute:light-dark(#5b6963,#a9b4ae);--line:light-dark(#e4e1d7,#26342f);--green:light-dark(#134e40,#86cfb1);--gold:light-dark(#9a6a12,#e6bb5c);--chip:light-dark(#eef1eb,#1c2824)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Tajawal,system-ui,sans-serif;overflow-x:clip}
+button,input,a.btn{font:inherit}
+.top{background:radial-gradient(circle at 18% 78%,rgba(255,236,190,.95) 0 6%,rgba(255,210,140,.5) 14%,transparent 40%),linear-gradient(172deg,#17384c 0%,#3f5a86 30%,#b0607e 58%,#f0a66a 82%,#ffdca3 100%);color:#fff;padding:22px max(5vw,16px) 30px}
+.wrap{max-width:1180px;margin:0 auto}
+.brand{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.brand h1{font:700 clamp(42px,9vw,60px)/1.05 "Aref Ruqaa",Amiri,serif;margin:0;text-shadow:0 3px 18px rgba(0,0,0,.25)}
+.brand p{margin:0;opacity:.9}
+.today{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,4vw,48px);align-items:center;margin-top:18px}
+.dt .wd{font-weight:700;font-size:18px;opacity:.9}
+.dt .hj{font:700 clamp(30px,6vw,46px)/1.15 "El Messiri",Amiri,serif;margin:2px 0 4px;text-wrap:balance}
+.dt .gr{opacity:.85}
+.feat{position:relative;border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(20,10,30,.35);aspect-ratio:4/5;background:rgba(255,255,255,.15);max-width:460px;justify-self:center;width:100%}
+.feat img{width:100%;height:100%;object-fit:cover;display:block}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.b{min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:inherit;cursor:pointer;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.b.pri{background:#fff;color:#123d33;border-color:#fff}
+.b:focus-visible,.chip:focus-visible,.th:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px)}
+.tabs{display:flex;gap:6px;background:var(--chip);padding:5px;border-radius:999px;width:max-content;max-width:100%;overflow-x:auto}
+.tab{min-height:44px;padding:6px 18px;border:0;border-radius:999px;background:transparent;color:var(--ink);font-weight:700;cursor:pointer;white-space:nowrap}
+.tab[aria-selected=true]{background:var(--green);color:var(--bg)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
+.chips.wrap2{flex-wrap:wrap;overflow:visible}
+.chip{flex:none;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--bg);font-weight:700}
+.meta{color:var(--mute);margin:10px 0 14px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.th{position:relative;padding:0;border:0;border-radius:14px;overflow:hidden;aspect-ratio:4/5;cursor:pointer;background:linear-gradient(135deg,var(--chip),var(--line));display:block;width:100%}
+.th img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .35s}
+.th img.on{opacity:1}
+.th span{position:absolute;top:6px;inset-inline-end:6px;background:rgba(0,0,0,.45);color:#fff;font-size:13px;border-radius:999px;padding:0 8px}
+.add{display:grid;place-items:center;text-align:center;color:var(--green);font-weight:700;border:2px dashed var(--green);background:var(--card);padding:10px}
+.add b{font-size:44px;line-height:1}
+h2{font:700 clamp(24px,4vw,32px)/1.2 "El Messiri",Amiri,serif;margin:0 0 12px}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.box h3{margin:0 0 8px;font-size:17px}
+.box p{margin:6px 0;color:var(--mute);font-size:15px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sb{min-height:44px;min-width:44px;padding:6px 14px;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer;font-weight:700}
+.sb.pri{background:var(--green);color:var(--bg);border-color:var(--green)}
+input[type=text]{min-height:44px;font-size:16px;width:100%;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+ol{margin:6px 0;padding-inline-start:20px;color:var(--mute)}
+.ed{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column}
+.ed[hidden],[hidden]{display:none!important}
+.edbar{display:flex;align-items:center;gap:12px;padding:8px max(3vw,12px);border-bottom:1px solid var(--line)}
+.edbar b{font-size:18px}
+.edbody{flex:1;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;padding:16px max(3vw,12px);max-width:1180px;margin:0 auto;width:100%}
+.pv{position:relative;align-self:start;position:sticky;top:0}
+.pv img{width:100%;max-height:72vh;object-fit:contain;border-radius:16px;display:block;background:var(--chip);box-shadow:0 14px 40px rgba(0,0,0,.18)}
+.pv p{color:var(--mute);font-size:13px;text-align:center;margin:6px 0 0}
+.spin{position:absolute;top:12px;inset-inline-end:12px;width:28px;height:28px;border-radius:50%;border:3px solid rgba(255,255,255,.5);border-top-color:var(--gold);animation:r 1s linear infinite}
+@keyframes r{to{transform:rotate(1turn)}}
+.ctl section{margin-bottom:14px}
+.ctl h3{margin:0 0 4px;font-size:15px;color:var(--mute)}
+.tx{font:700 20px/1.8 Amiri,serif;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:6px 0}
+.tx small{display:block;font:500 14px Tajawal,sans-serif;color:var(--mute)}
+.act{display:flex;gap:8px;padding:10px max(3vw,12px) calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card);flex-wrap:wrap;justify-content:center}
+.act .sb{flex:1 1 120px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.toast{position:fixed;bottom:calc(var(--navh,0px) + 30px);left:50%;transform:translateX(-50%);background:#14231e;color:#fff;padding:10px 18px;border-radius:12px;z-index:40;max-width:90vw;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+footer{color:var(--mute);font-size:14px;text-align:center;padding:10px 16px 40px}
+@media(max-width:700px){.today{grid-template-columns:minmax(0,1fr)}.feat{max-width:none}.edbody{grid-template-columns:minmax(0,1fr)}.pv{position:static}.pv img{max-height:60vh}.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:9px}}
+@media(prefers-reduced-motion:reduce){.th img{transition:none}.spin{animation:none}}
+</style>
+</head>
+<body data-app="cards">
+<header class="top"><div class="wrap">
+  <div class="brand"><h1>صباحيات</h1><p>بطاقات صباح الخير وجمعة مباركة مع آية أو حديث أو دعاء والتاريخ الهجري</p></div>
+  <div class="today">
+    <div class="dt">
+      <div class="wd" id="tWd">—</div>
+      <div class="hj" id="tHj">—</div>
+      <div class="gr" id="tGr"></div>
+      <div class="acts">
+        <button class="b pri" id="fShare">مشاركة على الواتساب</button>
+        <button class="b" id="fSave">حفظ الصورة</button>
+        <button class="b" id="fEdit">تعديل</button>
+        <button class="b" id="fNext">بطاقة أخرى</button>
+        <button class="b" id="inst" hidden>تثبيت التطبيق</button>
+      </div>
+      <p style="opacity:.85;font-size:14px;margin:12px 0 0">بطاقة اليوم جاهزة للإرسال، أو اختر من المكتبة بالأسفل.</p>
+    </div>
+    <div class="feat"><img id="fImg" alt="بطاقة اليوم"></div>
+  </div>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-t="m" aria-selected="true">صباح الخير <small>٥٠٠</small></button>
+    <button class="tab" role="tab" data-t="f" aria-selected="false">جمعة مباركة <small>١٠٠</small></button>
+    <button class="tab" role="tab" data-t="p" aria-selected="false">صوري</button>
+  </div>
+  <div class="chips" id="cats" style="margin-top:12px"></div>
+  <p class="meta" id="meta"></p>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<section class="band" style="border-top:1px solid var(--line)"><div class="wrap">
+  <h2>الإعدادات</h2>
+  <div class="set">
+    <div class="box"><h3>تاريخ البطاقة</h3><p>اختر «غدًا» لتجهيز بطاقات الصباح من الليلة السابقة.</p><div class="chips wrap2" id="dayCh"></div></div>
+    <div class="box"><h3>تصحيح التاريخ الهجري</h3><p>حسب تقويم أم القرى. عدّل يومًا إذا اختلفت رؤية الهلال في بلدك.</p>
+      <div class="row"><button class="sb" id="adjM" aria-label="إنقاص يوم">−</button><b id="adjV" style="min-width:3ch;text-align:center">٠</b><button class="sb" id="adjP" aria-label="زيادة يوم">+</button></div>
+      <p id="adjD"></p></div>
+    <div class="box"><h3>محتوى البطاقة</h3>
+      <label class="row" style="min-height:44px"><input type="checkbox" id="greg" style="width:22px;height:22px"> إظهار التاريخ الميلادي</label>
+      <label for="sign" style="display:block;margin-top:6px;color:var(--mute);font-size:15px">توقيع صغير أسفل البطاقة (اختياري)</label>
+      <input type="text" id="sign" placeholder="مثال: مع تحيات أبو محمد" maxlength="40"></div>
+    <div class="box"><h3>تجديد الصور</h3><p id="yrInfo"></p>
+      <div class="row"><button class="sb pri" id="renew">تجديد كل الصور الآن</button><button class="sb" id="reset">المجموعة الأصلية</button></div></div>
+    <div class="box"><h3>محوّل التاريخ</h3><p>حوّل تاريخ ميلادك من الميلادي إلى الهجري وبالعكس، واعرف عمرك بالتقويمين وموعد عيد ميلادك الهجري.</p><button class="sb pri" id="openDate">فتح محوّل التاريخ</button></div>
+    <div class="box"><h3>المصحف الشريف</h3><p>صفحات مصحف المدينة النبوية بخط عثمان طه، مع الحفظ والاستماع والمواقيت.</p><a class="sb pri" href="quran.html" style="display:inline-flex;align-items:center;text-decoration:none">فتح المصحف</a></div>
+    <div class="box"><h3>التثبيت على الجوال كتطبيق</h3><ol><li>افتح هذه الصفحة في متصفح Chrome على جوالك.</li><li>اضغط على النقاط الثلاث ⋮ أعلى الشاشة.</li><li>اختر «إضافة إلى الشاشة الرئيسية».</li></ol><p>تظهر أيقونة «صباحيات» بين تطبيقاتك.</p></div>
+  </div>
+</div></section>
+</main>
+<footer style="padding-bottom:20px">نصف البطاقات بصور زهور حقيقية، ونصفها بتصاميم طبيعة مرسومة بدقة عالية. تتجدد التصاميم وتوزيع النصوص على الصور مع بداية كل سنة هجرية، ويمكنك إضافة صورك من تبويب «صوري».</footer>
+
+<div class="ed" id="ed" hidden role="dialog" aria-modal="true" aria-labelledby="edT">
+  <div class="edbar"><button class="sb" id="edX">رجوع</button><b id="edT">تعديل البطاقة</b></div>
+  <div class="edbody">
+    <div class="pv"><img id="pv" alt="معاينة البطاقة"><div class="spin" id="spin" hidden></div><p>يمكنك أيضًا الضغط مطولًا على الصورة لحفظها أو مشاركتها</p></div>
+    <div class="ctl">
+      <section><h3>النص</h3><div class="chips" id="tfCh"></div><div class="tx" id="tx"></div>
+        <div class="row"><button class="sb" id="tPrev">السابق</button><button class="sb" id="tRnd">عشوائي</button><button class="sb" id="tNext">التالي</button></div></section>
+      <section><h3>التحية</h3><div class="chips wrap2" id="gCh"></div></section>
+      <section id="kSec"><h3>نوع البطاقة</h3><div class="chips" id="kCh"></div></section>
+      <section><h3>شكل النص</h3><div class="chips" id="lCh"></div></section>
+      <section><h3>خط التحية</h3><div class="chips" id="fCh"></div></section>
+      <section><h3>المقاس</h3><div class="chips" id="zCh"></div></section>
+      <section id="delSec"><button class="sb" id="delPh">حذف هذه الصورة من «صوري»</button></section>
+    </div>
+  </div>
+  <div class="act"><button class="sb pri" id="aShare">مشاركة على الواتساب</button><button class="sb" id="aSave">حفظ الصورة</button><button class="sb" id="aCopy">نسخ النص</button><a class="sb" id="aWa" target="_blank" rel="noopener">إرسال النص فقط</a></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), ar=s=>String(s).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]), TAU=Math.PI*2;
+
+/* ---------- النصوص ---------- */
+const GM=['صباح الخير','صباحكم خير وبركة','صباح النور','أسعد الله صباحكم','صباحكم رضا وسعادة','صباح الطاعات','صباحكم أمل وتفاؤل','صباح الرضا','صباحكم مبارك','صباح الورد'];
+const GF=['جمعة مباركة','جمعة طيبة','جمعتكم مباركة','جمعة مباركة عليكم','نور الجمعة'];
+const TM=[
+['a','وَالصُّبْحِ إِذَا تَنَفَّسَ','التكوير: 18'],
+['a','فَالِقُ الْإِصْبَاحِ وَجَعَلَ اللَّيْلَ سَكَنًا','الأنعام: 96'],
+['a','أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ','الرعد: 28'],
+['a','فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ','البقرة: 152'],
+['a','فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ٭ إِنَّ مَعَ الْعُسْرِ يُسْرًا','الشرح: 5-6'],
+['a','وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ','الطلاق: 3'],
+['a','فَسُبْحَانَ اللَّهِ حِينَ تُمْسُونَ وَحِينَ تُصْبِحُونَ','الروم: 17'],
+['a','وَسَبِّحْ بِحَمْدِ رَبِّكَ قَبْلَ طُلُوعِ الشَّمْسِ وَقَبْلَ الْغُرُوبِ','ق: 39'],
+['a','وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ ۖ أُجِيبُ دَعْوَةَ الدَّاعِ إِذَا دَعَانِ','البقرة: 186'],
+['a','لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ','إبراهيم: 7'],
+['a','وَقُل رَّبِّ زِدْنِي عِلْمًا','طه: 114'],
+['a','إِنَّ اللَّهَ مَعَ الصَّابِرِينَ','البقرة: 153'],
+['a','وَرَحْمَتِي وَسِعَتْ كُلَّ شَيْءٍ','الأعراف: 156'],
+['a','وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰ','الضحى: 5'],
+['a','وَالضُّحَىٰ ٭ وَاللَّيْلِ إِذَا سَجَىٰ ٭ مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ','الضحى: 1-3'],
+['a','وَهُوَ مَعَكُمْ أَيْنَ مَا كُنتُمْ','الحديد: 4'],
+['a','لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ ۚ إِنَّ اللَّهَ يَغْفِرُ الذُّنُوبَ جَمِيعًا','الزمر: 53'],
+['a','وَمَا تَوْفِيقِي إِلَّا بِاللَّهِ ۚ عَلَيْهِ تَوَكَّلْتُ وَإِلَيْهِ أُنِيبُ','هود: 88'],
+['a','رَبَّنَا آتِنَا مِن لَّدُنكَ رَحْمَةً وَهَيِّئْ لَنَا مِنْ أَمْرِنَا رَشَدًا','الكهف: 10'],
+['a','إِنَّ قُرْآنَ الْفَجْرِ كَانَ مَشْهُودًا','الإسراء: 78'],
+['a','حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ','آل عمران: 173'],
+['a','فَاللَّهُ خَيْرٌ حَافِظًا ۖ وَهُوَ أَرْحَمُ الرَّاحِمِينَ','يوسف: 64'],
+['a','يَا أَيُّهَا الَّذِينَ آمَنُوا اذْكُرُوا اللَّهَ ذِكْرًا كَثِيرًا ٭ وَسَبِّحُوهُ بُكْرَةً وَأَصِيلًا','الأحزاب: 41-42'],
+['a','رَبِّ اشْرَحْ لِي صَدْرِي ٭ وَيَسِّرْ لِي أَمْرِي','طه: 25-26'],
+['a','رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ','البقرة: 201'],
+['a','رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِن لَّدُنكَ رَحْمَةً ۚ إِنَّكَ أَنتَ الْوَهَّابُ','آل عمران: 8'],
+['a','رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا','الفرقان: 74'],
+['a','وَاذْكُر رَّبَّكَ كَثِيرًا وَسَبِّحْ بِالْعَشِيِّ وَالْإِبْكَارِ','آل عمران: 41'],
+['a','وَلَذِكْرُ اللَّهِ أَكْبَرُ','العنكبوت: 45'],
+['a','ادْعُونِي أَسْتَجِبْ لَكُمْ','غافر: 60'],
+['a','وَتَوَكَّلْ عَلَى الْحَيِّ الَّذِي لَا يَمُوتُ','الفرقان: 58'],
+['a','إِنَّ رَحْمَتَ اللَّهِ قَرِيبٌ مِّنَ الْمُحْسِنِينَ','الأعراف: 56'],
+['a','وَأَن لَّيْسَ لِلْإِنسَانِ إِلَّا مَا سَعَىٰ','النجم: 39'],
+['a','رَبِّ أَوْزِعْنِي أَنْ أَشْكُرَ نِعْمَتَكَ الَّتِي أَنْعَمْتَ عَلَيَّ','النمل: 19'],
+['a','وَقُل رَّبِّ أَدْخِلْنِي مُدْخَلَ صِدْقٍ وَأَخْرِجْنِي مُخْرَجَ صِدْقٍ','الإسراء: 80'],
+['a','اللَّهُ نُورُ السَّمَاوَاتِ وَالْأَرْضِ','النور: 35'],
+['a','وَهُوَ الَّذِي جَعَلَ اللَّيْلَ وَالنَّهَارَ خِلْفَةً لِّمَنْ أَرَادَ أَن يَذَّكَّرَ أَوْ أَرَادَ شُكُورًا','الفرقان: 62'],
+['h','من صلى الصبح فهو في ذمة الله','رواه مسلم'],
+['h','اللهم بارك لأمتي في بكورها','رواه أبو داود والترمذي'],
+['h','الكلمة الطيبة صدقة','متفق عليه'],
+['h','تبسمك في وجه أخيك لك صدقة','رواه الترمذي'],
+['h','أحب الأعمال إلى الله أدومها وإن قل','متفق عليه'],
+['h','كلمتان خفيفتان على اللسان، ثقيلتان في الميزان، حبيبتان إلى الرحمن: سبحان الله وبحمده، سبحان الله العظيم','متفق عليه'],
+['h','من قال: سبحان الله وبحمده، في يوم مائة مرة، حُطت خطاياه وإن كانت مثل زبد البحر','متفق عليه'],
+['h','لا يؤمن أحدكم حتى يحب لأخيه ما يحب لنفسه','متفق عليه'],
+['h','إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى','متفق عليه'],
+['h','من كان يؤمن بالله واليوم الآخر فليقل خيرًا أو ليصمت','متفق عليه'],
+['h','المسلم من سلم المسلمون من لسانه ويده','متفق عليه'],
+['h','ركعتا الفجر خير من الدنيا وما فيها','رواه مسلم'],
+['h','عجبًا لأمر المؤمن، إن أمره كله خير','رواه مسلم'],
+['h','احفظ الله يحفظك، احفظ الله تجده تجاهك','رواه الترمذي'],
+['h','أحب الكلام إلى الله أربع: سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر','رواه مسلم'],
+['h','لو أنكم كنتم توكلون على الله حق توكله لرزقكم كما يرزق الطير، تغدو خماصًا وتروح بطانًا','رواه الترمذي'],
+['h','من أصبح منكم آمنًا في سربه، معافى في جسده، عنده قوت يومه، فكأنما حيزت له الدنيا','رواه الترمذي'],
+['h','إن الله رفيق يحب الرفق في الأمر كله','متفق عليه'],
+['h','خيركم من تعلم القرآن وعلمه','رواه البخاري'],
+['h','الدعاء هو العبادة','رواه أبو داود والترمذي'],
+['h','اتق الله حيثما كنت، وأتبع السيئة الحسنة تمحها، وخالق الناس بخلق حسن','رواه الترمذي'],
+['h','ألا أدلك على كنز من كنوز الجنة؟ لا حول ولا قوة إلا بالله','متفق عليه'],
+['h','من صلى عليّ صلاة صلى الله عليه بها عشرًا','رواه مسلم'],
+['h','يسروا ولا تعسروا، وبشروا ولا تنفروا','متفق عليه'],
+['h','الطهور شطر الإيمان، والحمد لله تملأ الميزان','رواه مسلم'],
+['h','من سلك طريقًا يلتمس فيه علمًا سهّل الله له به طريقًا إلى الجنة','رواه مسلم'],
+['h','إن الله لا ينظر إلى صوركم وأموالكم، ولكن ينظر إلى قلوبكم وأعمالكم','رواه مسلم'],
+['h','أقرب ما يكون العبد من ربه وهو ساجد، فأكثروا الدعاء','رواه مسلم'],
+['h','من لا يشكر الناس لا يشكر الله','رواه أبو داود والترمذي'],
+['h','والله في عون العبد ما كان العبد في عون أخيه','رواه مسلم'],
+['h','ما من مسلم يغرس غرسًا أو يزرع زرعًا، فيأكل منه طير أو إنسان أو بهيمة، إلا كان له به صدقة','متفق عليه'],
+['h','إن الله جميل يحب الجمال','رواه مسلم'],
+['d','أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له','رواه مسلم'],
+['d','اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور','رواه الترمذي'],
+['d','اللهم إني أسألك العافية في الدنيا والآخرة','رواه أبو داود وابن ماجه'],
+['d','بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم','رواه أبو داود والترمذي'],
+['d','رضيت بالله ربًّا، وبالإسلام دينًا، وبمحمد ﷺ نبيًّا','رواه أبو داود والترمذي'],
+['d','يا حي يا قيوم برحمتك أستغيث، أصلح لي شأني كله، ولا تكلني إلى نفسي طرفة عين','رواه النسائي والحاكم'],
+['d','حسبي الله لا إله إلا هو، عليه توكلت وهو رب العرش العظيم','رواه أبو داود'],
+['d','أصبحنا على فطرة الإسلام، وعلى كلمة الإخلاص، وعلى دين نبينا محمد ﷺ، وعلى ملة أبينا إبراهيم حنيفًا مسلمًا','رواه أحمد'],
+['d','اللهم إني أسألك علمًا نافعًا، ورزقًا طيبًا، وعملًا متقبلًا','رواه ابن ماجه'],
+['d','سبحان الله وبحمده، عدد خلقه، ورضا نفسه، وزنة عرشه، ومداد كلماته','رواه مسلم'],
+['d','اللهم عافني في بدني، اللهم عافني في سمعي، اللهم عافني في بصري، لا إله إلا أنت','رواه أبو داود'],
+['d','اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك عليّ، وأبوء بذنبي فاغفر لي، فإنه لا يغفر الذنوب إلا أنت','رواه البخاري'],
+['d','اللهم إني أعوذ بك من الهم والحزن، والعجز والكسل، والبخل والجبن، وضلع الدين وغلبة الرجال','رواه البخاري'],
+['d','اللهم إني أسألك الهدى والتقى والعفاف والغنى','رواه مسلم'],
+['d','يا مقلب القلوب ثبت قلبي على دينك','رواه الترمذي'],
+['d','اللهم أعني على ذكرك وشكرك وحسن عبادتك','رواه أبو داود والنسائي'],
+['d','اللهم اكفني بحلالك عن حرامك، وأغنني بفضلك عمن سواك','رواه الترمذي'],
+['d','لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير','متفق عليه'],
+['d','اللهم أصلح لي ديني الذي هو عصمة أمري، وأصلح لي دنياي التي فيها معاشي، وأصلح لي آخرتي التي فيها معادي','رواه مسلم'],
+['d','اللهم إنك عفو تحب العفو فاعف عني','رواه الترمذي'],
+['d','اللهم إني أسألك من الخير كله، عاجله وآجله، ما علمت منه وما لم أعلم','رواه ابن ماجه'],
+['d','اللهم إني أعوذ بك من زوال نعمتك، وتحول عافيتك، وفجاءة نقمتك، وجميع سخطك','رواه مسلم'],
+['d','اللهم اغفر لي، وارحمني، واهدني، وعافني، وارزقني','رواه مسلم'],
+['d','اللهم إني أسألك حبك، وحب من يحبك، والعمل الذي يبلغني حبك','رواه الترمذي'],
+['d','اللهم ما أصبح بي من نعمة أو بأحد من خلقك فمنك وحدك لا شريك لك، فلك الحمد ولك الشكر','رواه أبو داود'],
+['d','اللهم اجعل صباحنا هذا صباح خير وبركة، وارزقنا فيه رضاك والجنة',''],
+['d','اللهم افتح لنا أبواب رحمتك، وارزقنا من حيث لا نحتسب',''],
+['d','اللهم في هذا الصباح نسألك قلبًا مطمئنًا، ورزقًا واسعًا، وعافية دائمة',''],
+['d','اللهم يسّر أمورنا، واشرح صدورنا، وبارك لنا في أوقاتنا وأهلينا',''],
+['d','اللهم اجعل يومنا هذا أوله صلاحًا، وأوسطه فلاحًا، وآخره نجاحًا',''],
+['d','اللهم احفظنا وأهلنا وأحبابنا بعينك التي لا تنام',''],
+['d','اللهم اكتب لنا في هذا اليوم خيرًا، واصرف عنا شرًّا، واجعلنا من الذاكرين','']
+].map(([t,x,s])=>({t,x,s}));
+const TF=[
+['a','يَا أَيُّهَا الَّذِينَ آمَنُوا إِذَا نُودِيَ لِلصَّلَاةِ مِن يَوْمِ الْجُمُعَةِ فَاسْعَوْا إِلَىٰ ذِكْرِ اللَّهِ وَذَرُوا الْبَيْعَ','الجمعة: 9'],
+['a','فَإِذَا قُضِيَتِ الصَّلَاةُ فَانتَشِرُوا فِي الْأَرْضِ وَابْتَغُوا مِن فَضْلِ اللَّهِ وَاذْكُرُوا اللَّهَ كَثِيرًا لَّعَلَّكُمْ تُفْلِحُونَ','الجمعة: 10'],
+['a','إِنَّ اللَّهَ وَمَلَائِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ ۚ يَا أَيُّهَا الَّذِينَ آمَنُوا صَلُّوا عَلَيْهِ وَسَلِّمُوا تَسْلِيمًا','الأحزاب: 56'],
+['a','الْحَمْدُ لِلَّهِ الَّذِي أَنزَلَ عَلَىٰ عَبْدِهِ الْكِتَابَ وَلَمْ يَجْعَل لَّهُ عِوَجًا','الكهف: 1'],
+['a','إِنَّهُمْ فِتْيَةٌ آمَنُوا بِرَبِّهِمْ وَزِدْنَاهُمْ هُدًى','الكهف: 13'],
+['a','رَبَّنَا آتِنَا مِن لَّدُنكَ رَحْمَةً وَهَيِّئْ لَنَا مِنْ أَمْرِنَا رَشَدًا','الكهف: 10'],
+['a','وَاذْكُر رَّبَّكَ إِذَا نَسِيتَ وَقُلْ عَسَىٰ أَن يَهْدِيَنِ رَبِّي لِأَقْرَبَ مِنْ هَٰذَا رَشَدًا','الكهف: 24'],
+['a','ادْعُونِي أَسْتَجِبْ لَكُمْ','غافر: 60'],
+['h','خير يوم طلعت عليه الشمس يوم الجمعة، فيه خُلق آدم، وفيه أُدخل الجنة، وفيه أُخرج منها','رواه مسلم'],
+['h','إن من أفضل أيامكم يوم الجمعة، فأكثروا عليّ من الصلاة فيه','رواه أبو داود'],
+['h','من قرأ سورة الكهف يوم الجمعة أضاء له من النور ما بين الجمعتين','رواه الحاكم والبيهقي'],
+['h','فيه ساعة لا يوافقها عبد مسلم وهو قائم يصلي، يسأل الله تعالى شيئًا إلا أعطاه إياه','متفق عليه'],
+['h','الصلوات الخمس، والجمعة إلى الجمعة، ورمضان إلى رمضان، مكفرات ما بينهن إذا اجتنب الكبائر','رواه مسلم'],
+['h','من اغتسل يوم الجمعة ثم راح فكأنما قرب بدنة','متفق عليه'],
+['h','من صلى عليّ صلاة صلى الله عليه بها عشرًا','رواه مسلم'],
+['h','الدعاء هو العبادة','رواه أبو داود والترمذي'],
+['d','اللهم صلِّ على محمد وعلى آل محمد، كما صليت على إبراهيم وعلى آل إبراهيم، إنك حميد مجيد','متفق عليه'],
+['d','اللهم إنك عفو تحب العفو فاعف عنا','رواه الترمذي'],
+['d','اللهم في يوم الجمعة اغفر ذنوبنا، واستر عيوبنا، وتقبل منا صالح أعمالنا',''],
+['d','اللهم اجعل لنا في ساعة الإجابة دعوة لا تُرد، وبلّغنا ما نرجو',''],
+['d','اللهم أنر قلوبنا بالقرآن، واجعل سورة الكهف نورًا لنا ما بين الجمعتين',''],
+['d','اللهم صلِّ وسلم وبارك على نبينا محمد وعلى آله وصحبه أجمعين',''],
+['d','اللهم اجعلنا ممن يستمعون القول فيتبعون أحسنه',''],
+['d','اللهم بارك لنا في جمعتنا، واجعلها شاهدة لنا لا علينا','']
+].map(([t,x,s])=>({t,x,s}));
+const TYPE={a:'آية كريمة',h:'حديث شريف',d:'دعاء'};
+const CATS=[['jbal','شروق الجبال'],['bahr','البحر'],['nahr','الأنهار'],['shajar','الأشجار والغابات'],['ward','الورود'],['matar','المطر'],['sahra','الصحراء والنخيل'],['ghaim','السماء والغيوم'],['buhayra','البحيرات'],['rabi','الحقول والربيع']];
+const FRI_SC=['sahra','bahr','buhayra','rabi','jbal','ghaim'];
+const TFONT=[{n:'رقعة',f:'"Aref Ruqaa",Amiri,serif',z:128},{n:'كوفي',f:'"Reem Kufi",Tajawal,sans-serif',z:112},{n:'المسيري',f:'"El Messiri",Amiri,serif',z:112},{n:'أميري',f:'Amiri,serif',z:122}];
+const LAYS=['زجاجي','بدون إطار','فاتح'];
+const FMTS=[['طولي 4:5',1350],['مربع',1080],['حالة 9:16',1920]];
+
+/* ---------- الإعدادات والتخزين ---------- */
+let S={off:0,adj:0,greg:true,sign:'',day:0},OV={};
+try{Object.assign(S,JSON.parse(localStorage.getItem('sabahiyat.s')||'{}'));OV=JSON.parse(localStorage.getItem('sabahiyat.ov')||'{}')}catch(e){}
+const saveS=()=>{try{localStorage.setItem('sabahiyat.s',JSON.stringify(S));localStorage.setItem('sabahiyat.ov',JSON.stringify(OV))}catch(e){}};
+
+/* ---------- التاريخ ---------- */
+let CAL='islamic-umalqura';try{new Intl.DateTimeFormat('ar-SA-u-ca-'+CAL).format(new Date())}catch(e){CAL='islamic'}
+function dinfo(){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+S.day);const h=new Date(d);h.setDate(h.getDate()+S.adj);
+  let hij;try{hij=new Intl.DateTimeFormat('ar-SA-u-ca-'+CAL+'-nu-arab',{day:'numeric',month:'long',year:'numeric'}).format(h).replace(/\s*هـ\s*$/,'')+'هـ'}catch(e){hij=''}
+  let hy=1448;try{hy=+new Intl.DateTimeFormat('en-u-ca-'+CAL+'-nu-latn',{year:'numeric'}).formatToParts(h).find(p=>p.type==='year').value||1448}catch(e){}
+  const wd=new Intl.DateTimeFormat('ar',{weekday:'long'}).format(d);
+  const gr=new Intl.DateTimeFormat('ar-AE-u-ca-gregory-nu-arab',{day:'numeric',month:'long',year:'numeric'}).format(d)+'م';
+  const doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);
+  return {wd,hij,gr,hy,doy,fri:d.getDay()===5}}
+let DI=dinfo(),BASE=DI.hy+S.off*1000;
+
+/* ---------- أدوات الرسم ---------- */
+const rng=s=>{let a=s>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mh=(a,b,t)=>{const A=hx(a),B=hx(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+const ca=(h,a)=>{const c=hx(h);return`rgba(${c[0]},${c[1]},${c[2]},${a})`};
+const circ=(c,x,y,r)=>{c.beginPath();c.arc(x,y,Math.max(r,.1),0,TAU);c.fill()};
+function glow(c,x,y,r,col,a){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,ca(col,a));g.addColorStop(1,ca(col,0));c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
+const PAL=[
+ {sky:['#24406e','#d9826a','#ffd49a'],sun:'#fff4cf',haze:'#f3b98e',land:'#22304a',water:'#3d5d86',acc:'#ffcf7a'},
+ {sky:['#4a5ba3','#d68fb3','#ffd8c4'],sun:'#fff0e4',haze:'#efb7c8',land:'#2e2a4a',water:'#6a6fa8',acc:'#ffc9a8'},
+ {sky:['#2f7fcf','#86c3ee','#e9f6ff'],sun:'#fffbe9',haze:'#cfe6f5',land:'#1f4a3c',water:'#2f75a8',acc:'#ffe08a'},
+ {sky:['#2b6470','#91c2b7','#f3e7c9'],sun:'#fff6da',haze:'#d6e6d6',land:'#18403a',water:'#3f7f86',acc:'#ffe2a0'},
+ {sky:['#5a4688','#e07a5f','#f9c98d'],sun:'#fff1cc',haze:'#f0ae8a',land:'#2a2240',water:'#6a5a8f',acc:'#ffd08a'},
+ {sky:['#1d5a86','#f0a25a','#ffe6ad'],sun:'#fffbe0',haze:'#f5c89a',land:'#1c3448',water:'#2f6a92',acc:'#ffd66b'},
+ {sky:['#3a6ea5','#f4b6a0','#fff0d8'],sun:'#fffaf0',haze:'#f6d2c0',land:'#2b3e55',water:'#4a7cae',acc:'#ffd9a0'}];
+const PALF=[
+ {sky:['#0f3b3a','#4f8f6f','#f2d58e'],sun:'#fff6d2',haze:'#cfe0b4',land:'#0d2a26',water:'#2f6b62',acc:'#f2cf6b'},
+ {sky:['#173f5f','#3f8f8a','#f6deaa'],sun:'#fff8dc',haze:'#bfe0cf',land:'#102a36',water:'#2b6d7c',acc:'#e8c46a'},
+ {sky:['#2a3a6a','#8a7fb5','#f5d7a1'],sun:'#fff5dc',haze:'#d8c8e0',land:'#1a2040',water:'#4a5a8a',acc:'#f0c870'},
+ {sky:['#3b2d5c','#c9765a','#f7d08a'],sun:'#fff3cf',haze:'#efb994',land:'#231a38',water:'#5a4a7a',acc:'#f6cf74'}];
+const FLS=[['#d7263d','#f46036','#ff9fb2'],['#ffffff','#fff3c4','#ffd6e0'],['#e75480','#ff9ec4','#c2185b'],['#f5b700','#ff8c42','#ffffff'],['#8e6bd6','#c9a7ff','#ffffff'],['#ff6f61','#ffb4a2','#ffd166']];
+
+function sky(c,W,H,P,hz){const g=c.createLinearGradient(0,0,0,hz);g.addColorStop(0,P.sky[0]);g.addColorStop(.62,P.sky[1]);g.addColorStop(1,P.sky[2]);c.fillStyle=g;c.fillRect(0,0,W,H)}
+function sunAt(c,x,y,r,P){glow(c,x,y,r*11,P.acc,.32);glow(c,x,y,r*4,P.sun,.55);c.save();c.shadowColor=P.sun;c.shadowBlur=r*1.3;c.fillStyle=P.sun;circ(c,x,y,r);c.restore()}
+function streaks(c,W,y0,y1,P,R,u,n){for(let i=0;i<n;i++){const x=R()*W,y=y0+R()*(y1-y0),w=(200+R()*500)*u,h=(10+R()*26)*u,col=R()<.5?P.sun:P.haze;c.save();c.translate(x,y);c.scale(1,h/w);const g=c.createRadialGradient(0,0,0,0,0,w);g.addColorStop(0,ca(col,.55));g.addColorStop(1,ca(col,0));c.fillStyle=g;circ(c,0,0,w);c.restore()}}
+function puff(c,x,y,w,P,R,lit){const n=12+(R()*12|0);for(let i=0;i<n;i++){const dx=(R()-.5)*w,cx=x+dx,r=w*(.1+R()*.14),cy=y-R()*w*.28*(1-Math.abs(dx)/w)-r*.3;const g=c.createRadialGradient(cx-r*.2,cy-r*.45,r*.1,cx,cy,r);g.addColorStop(0,ca(lit,.95));g.addColorStop(.6,ca(mh(lit,P.haze,.45),.75));g.addColorStop(1,ca(mh(P.haze,P.sky[0],.3),0));c.fillStyle=g;circ(c,cx,cy,r)}}
+function mpd(R,W,y,amp,n){let p=[[-10,y+(R()-.5)*amp],[W+10,y+(R()-.5)*amp]],a=amp;for(let k=0;k<n;k++){const q=[];for(let i=0;i<p.length-1;i++)q.push(p[i],[(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2+(R()-.5)*a]);q.push(p[p.length-1]);p=q;a*=.52}return p}
+function poly(c,pts,H,fill){c.beginPath();c.moveTo(pts[0][0],H+5);for(const p of pts)c.lineTo(p[0],p[1]);c.lineTo(pts[pts.length-1][0],H+5);c.closePath();c.fillStyle=fill;c.fill()}
+function ridge(c,W,H,y,amp,R,fill,n=8){const p=mpd(R,W,y,amp,n);poly(c,p,H,fill);return p}
+function fog(c,W,y,h,col,a){const g=c.createLinearGradient(0,y-h,0,y+h*.3);g.addColorStop(0,ca(col,0));g.addColorStop(.75,ca(col,a));g.addColorStop(1,ca(col,0));c.fillStyle=g;c.fillRect(0,y-h,W,h*1.3)}
+function birds(c,x,y,n,R,u,col){c.strokeStyle=col;c.lineWidth=2.4*u;c.lineCap='round';for(let i=0;i<n;i++){const bx=x+(R()-.5)*280*u,by=y+(R()-.5)*120*u,s=(8+R()*13)*u;c.beginPath();c.moveTo(bx-s,by-s*.3);c.quadraticCurveTo(bx-s*.4,by-s*.6,bx,by);c.quadraticCurveTo(bx+s*.4,by-s*.6,bx+s,by-s*.3);c.stroke()}}
+function rays(c,W,H,x,y,P,R){c.save();c.globalCompositeOperation='screen';for(let i=0;i<9;i++){const a=Math.PI/2+(R()-.5)*1.8,w=.025+R()*.05,L=H*1.4;const g=c.createLinearGradient(x,y,x+Math.cos(a)*L,y+Math.sin(a)*L);g.addColorStop(0,ca(P.sun,.26));g.addColorStop(1,ca(P.sun,0));c.fillStyle=g;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a-w)*L,y+Math.sin(a-w)*L);c.lineTo(x+Math.cos(a+w)*L,y+Math.sin(a+w)*L);c.closePath();c.fill()}c.restore()}
+function pine(c,x,y,h,col){const T=5,Rt=[];for(let i=1;i<=T;i++){const ty=-h+h*i/T*.9,tw=h*.3*i/T;Rt.push([tw,ty]);if(i<T)Rt.push([tw*.45,ty])}const ly=Rt[Rt.length-1][1];Rt.push([h*.035,ly],[h*.035,0]);c.fillStyle=col;c.beginPath();c.moveTo(x,y-h);for(const p of Rt)c.lineTo(x+p[0],y+p[1]);for(let i=Rt.length-1;i>=0;i--)c.lineTo(x-Rt[i][0],y+Rt[i][1]);c.closePath();c.fill()}
+function rtree(c,x,y,h,col,R){c.fillStyle=col;c.fillRect(x-h*.035,y-h*.5,h*.07,h*.5);for(let i=0;i<11;i++){const a=R()*TAU,d=R()*h*.2;circ(c,x+Math.cos(a)*d*1.3,y-h*.66+Math.sin(a)*d*.8,h*(.15+R()*.12))}}
+function palm(c,x,y,h,col,lean,R){const tx=x+lean*h,ty=y-h;c.strokeStyle=col;c.fillStyle=col;c.lineCap='round';c.lineWidth=h*.035;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+lean*h*.15,y-h*.55,tx,ty);c.stroke();
+ for(let i=0;i<10;i++){const a=-Math.PI/2+(i/9-.5)*Math.PI*1.75+(R()-.5)*.2,L=h*(.36+R()*.14),ex=tx+Math.cos(a)*L,ey=ty+Math.sin(a)*L*.6+L*.38*Math.abs(Math.cos(a)),mx=tx+Math.cos(a)*L*.5,my=ty+Math.sin(a)*L*.5-L*.1,nx=-Math.sin(a)*L*.08,ny=Math.cos(a)*L*.08;c.beginPath();c.moveTo(tx,ty);c.quadraticCurveTo(mx+nx,my+ny,ex,ey);c.quadraticCurveTo(mx-nx,my-ny,tx,ty);c.fill()}}
+function star8(c,x,y,r){c.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8-Math.PI/2,q=i%2?r*.55:r;c.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}c.closePath();c.fill()}
+function mosque(c,cx,base,s,col){c.fillStyle=col;c.fillRect(cx-s*1.5,base-s*.42,s*3,s*.42+400);c.fillRect(cx-s*.42,base-s*.62,s*.84,s*.22);
+ c.beginPath();c.moveTo(cx-s*.47,base-s*.6);c.bezierCurveTo(cx-s*.52,base-s*1.02,cx-s*.1,base-s*1.06,cx,base-s*1.26);c.bezierCurveTo(cx+s*.1,base-s*1.06,cx+s*.52,base-s*1.02,cx+s*.47,base-s*.6);c.fill();
+ c.fillRect(cx-s*.014,base-s*1.42,s*.028,s*.18);circ(c,cx,base-s*1.44,s*.04);
+ for(const d of[-.85,.85]){const x=cx+d*s;c.beginPath();c.arc(x,base-s*.42,s*.24,Math.PI,0);c.fill();c.fillRect(x-s*.01,base-s*.74,s*.02,s*.1)}
+ for(const d of[-1.4,1.4]){const x=cx+d*s;c.fillRect(x-s*.065,base-s*1.6,s*.13,s*1.6);c.fillRect(x-s*.11,base-s*1.12,s*.22,s*.06);c.fillRect(x-s*.1,base-s*1.46,s*.2,s*.05);c.beginPath();c.moveTo(x-s*.075,base-s*1.6);c.lineTo(x,base-s*1.9);c.lineTo(x+s*.075,base-s*1.6);c.fill()}}
+function rose(c,x,y,r,col,R){const dk=mh(col,'#2a0010',.45),lt=mh(col,'#ffffff',.32);c.save();c.shadowColor='rgba(0,0,0,.25)';c.shadowBlur=r*.15;
+ for(let L=0;L<4;L++){const n=5+L,q=r*(1-L*.22);for(let i=0;i<n;i++){const a=i/n*TAU+L*.7+R()*.3,px=x+Math.cos(a)*q*.42,py=y+Math.sin(a)*q*.36;const g=c.createRadialGradient(px,py,0,x,y,q);g.addColorStop(0,lt);g.addColorStop(.6,col);g.addColorStop(1,dk);c.fillStyle=g;c.beginPath();c.ellipse(px,py,q*.6,q*.44,a,0,TAU);c.fill()}}
+ c.restore();c.strokeStyle=ca(dk,.8);c.lineWidth=r*.035;c.beginPath();for(let t=0;t<14;t+=.2){const q=r*.3*(1-t/14);c.lineTo(x+Math.cos(t)*q,y+Math.sin(t)*q*.85)}c.stroke()}
+function daisy(c,x,y,r,col,R){const n=16+(R()*8|0);c.save();c.shadowColor='rgba(0,0,0,.2)';c.shadowBlur=r*.1;for(let i=0;i<n;i++){const a=i/n*TAU+R()*.1;c.save();c.translate(x,y);c.rotate(a);const g=c.createLinearGradient(0,0,r,0);g.addColorStop(0,mh(col,'#000000',.15));g.addColorStop(.4,col);g.addColorStop(1,mh(col,'#ffffff',.5));c.fillStyle=g;c.beginPath();c.ellipse(r*.52,0,r*.5,r*.13,0,0,TAU);c.fill();c.restore()}c.restore();
+ const g=c.createRadialGradient(x-r*.06,y-r*.06,0,x,y,r*.24);g.addColorStop(0,'#ffe27a');g.addColorStop(1,'#b8740f');c.fillStyle=g;circ(c,x,y,r*.24);c.fillStyle='rgba(90,50,0,.35)';for(let i=0;i<30;i++){const a=R()*TAU,d=R()*r*.2;circ(c,x+Math.cos(a)*d,y+Math.sin(a)*d,r*.018)}}
+function tulip(c,x,y,r,col){const dk=mh(col,'#300010',.4),lt=mh(col,'#ffffff',.35);const g=c.createLinearGradient(x,y-r,x,y+r*.6);g.addColorStop(0,lt);g.addColorStop(1,dk);c.fillStyle=g;
+ for(const s of[-1,1]){c.beginPath();c.moveTo(x,y+r*.55);c.bezierCurveTo(x+s*r*.75,y+r*.4,x+s*r*.7,y-r*.5,x+s*r*.3,y-r*.85);c.bezierCurveTo(x+s*r*.15,y-r*.4,x,y-r*.2,x,y+r*.55);c.fill()}
+ const g2=c.createLinearGradient(x,y-r,x,y+r*.6);g2.addColorStop(0,mh(lt,'#ffffff',.2));g2.addColorStop(1,col);c.fillStyle=g2;c.beginPath();c.moveTo(x,y+r*.6);c.bezierCurveTo(x-r*.5,y+r*.3,x-r*.4,y-r*.6,x,y-r*.95);c.bezierCurveTo(x+r*.4,y-r*.6,x+r*.5,y+r*.3,x,y+r*.6);c.fill()}
+function flower(c,x,y,r,set,R,kind){const col=set[R()*set.length|0],k=kind<3?kind:R()*3|0;if(k===0)rose(c,x,y,r,col==='#ffffff'?'#f7e6ea':col,R);else if(k===1)daisy(c,x,y,r,col,R);else tulip(c,x,y,r,col==='#ffffff'?'#f3e9ef':col)}
+function drop(c,x,y,r,u,R){if(r>10*u&&R()<.4){c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=r*.5;c.beginPath();c.moveTo(x,y-r);c.lineTo(x+(R()-.5)*4*u,y-r-(40+R()*160)*u);c.stroke()}
+ c.fillStyle='rgba(0,0,0,.2)';c.beginPath();c.ellipse(x+r*.08,y+r*.12,r,r*1.08,0,0,TAU);c.fill();const g=c.createRadialGradient(x,y+r*.35,r*.1,x,y,r);g.addColorStop(0,'rgba(255,255,255,.35)');g.addColorStop(.7,'rgba(200,220,230,.12)');g.addColorStop(1,'rgba(255,255,255,.32)');c.fillStyle=g;c.beginPath();c.ellipse(x,y,r,r*1.05,0,0,TAU);c.fill();c.fillStyle='rgba(255,255,255,.75)';c.beginPath();c.ellipse(x-r*.35,y-r*.4,r*.22,r*.14,-.6,0,TAU);c.fill()}
+const TMP=document.createElement('canvas'),LAY=document.createElement('canvas');
+function blurred(c,W,H,px,fn){LAY.width=W;LAY.height=H;const x=LAY.getContext('2d');fn(x);c.save();c.filter=`blur(${px}px)`;c.drawImage(LAY,0,0);c.restore()}
+
+/* ---------- المشاهد ---------- */
+const SC={
+jbal(c,W,H,P,R,u){const hz=H*(.5+R()*.1);sky(c,W,H,P,hz);streaks(c,W,H*.08,hz*.9,P,R,u,6);const sx=W*(.25+R()*.5),sy=hz-H*(.02+R()*.12);sunAt(c,sx,sy,(34+R()*20)*u,P);
+ let y=0;for(let k=0;k<5;k++){const t=k/4;y=hz-H*.08+k*H*(.075+R()*.02);ridge(c,W,H,y,H*(.17-t*.09),R,mh(mh(P.haze,P.sky[2],.3),P.land,.15+t*.85));if(k<4)fog(c,W,y+H*.06,H*.05,P.haze,.35)}
+ birds(c,sx+(R()-.5)*300*u,sy-H*.08,3+(R()*4|0),R,u,ca(P.land,.7));return y},
+bahr(c,W,H,P,R,u){const hz=H*(.52+R()*.08);sky(c,W,H,P,hz);streaks(c,W,H*.06,hz*.85,P,R,u,8);const r=(40+R()*24)*u,sx=W*(.3+R()*.4),sy=hz-r*R()*2.5;sunAt(c,sx,sy,r,P);
+ if(R()<.6){const side=R()<.5;c.save();c.beginPath();c.rect(side?0:W*.55,0,W*.45,H);c.clip();ridge(c,W,H,hz-H*.025,H*.05,R,mh(P.haze,P.land,.45),6);c.restore()}
+ const g=c.createLinearGradient(0,hz,0,H);g.addColorStop(0,mh(P.sky[2],P.water,.35));g.addColorStop(.35,mh(P.sky[1],P.water,.6));g.addColorStop(1,mh(P.water,'#06121c',.55));c.fillStyle=g;c.fillRect(0,hz,W,H-hz);
+ c.save();c.globalCompositeOperation='lighter';for(let i=0;i<280;i++){const t=R()**1.6,y=hz+t*(H-hz)*.9+2*u,sp=(30+t*420)*u,x=sx+(R()-.5)*2*sp*R(),w=(6+t*90)*u*(.3+R()),h=(1+t*4)*u;c.fillStyle=ca(P.sun,(.1+R()*.38)*(1-t*.6));c.fillRect(x-w/2,y,w,h)}c.restore();
+ for(let i=0;i<150;i++){const t=R(),y=hz+t*t*(H-hz),w=(10+t*120)*u*(R()+.3),x=R()*W;c.strokeStyle=R()<.5?ca('#ffffff',.08+t*.1):ca('#001018',.12+t*.12);c.lineWidth=(1+t*3)*u;c.beginPath();c.moveTo(x-w/2,y);c.quadraticCurveTo(x,y-(2+t*6)*u,x+w/2,y);c.stroke()}
+ if(R()<.55){const by=H*(.84+R()*.05),ph=R()*6,pts=[];for(let x=-10;x<=W+10;x+=W/50)pts.push([x,by+Math.sin(x/W*4+ph)*H*.015]);const sg=c.createLinearGradient(0,by,0,H);sg.addColorStop(0,mh(P.haze,'#d9b98a',.5));sg.addColorStop(1,mh('#a8835a',P.land,.3));poly(c,pts,H,sg);
+  for(const [o,a] of[[0,.75],[8,.3]]){c.strokeStyle=ca('#ffffff',a);c.lineWidth=(5-o/3)*u;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]-o*u):c.moveTo(p[0],p[1]-o*u));c.stroke()}}
+ birds(c,sx+(R()-.5)*400*u,hz-H*.18,2+(R()*4|0),R,u,ca(P.land,.6));return hz+H*.02},
+nahr(c,W,H,P,R,u){const hz=H*(.46+R()*.08);sky(c,W,H,P,hz);streaks(c,W,H*.06,hz*.85,P,R,u,4);const sx=W*(.2+R()*.6);sunAt(c,sx,hz-H*(.05+R()*.1),(30+R()*15)*u,P);
+ ridge(c,W,H,hz-H*.05,H*.08,R,mh(P.haze,P.land,.3));ridge(c,W,H,hz-H*.01,H*.04,R,mh(P.haze,P.land,.5));
+ const g=c.createLinearGradient(0,hz,0,H);g.addColorStop(0,mh('#5f8a45',P.haze,.4));g.addColorStop(1,mh('#1c3a20',P.land,.3));c.fillStyle=g;c.fillRect(0,hz+2*u,W,H-hz);
+ const ph=R()*6,amp=.16+R()*.12,L=[],Rr=[];for(let k=0;k<=60;k++){const t=k/60,y=hz+2*u+(H-hz)*Math.pow(t,1.25),cx=W*.5+Math.sin(t*3.2+ph)*W*amp*t+(sx-W/2)*.3*(1-t),w=W*(.012+.5*t*t);L.push([cx-w/2,y,t]);Rr.push([cx+w/2,y,t])}
+ c.beginPath();L.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));for(let i=Rr.length-1;i>=0;i--)c.lineTo(Rr[i][0],Rr[i][1]);c.closePath();const rg=c.createLinearGradient(0,hz,0,H);rg.addColorStop(0,P.sky[2]);rg.addColorStop(.4,mh(P.sky[1],P.water,.5));rg.addColorStop(1,mh(P.water,'#0a1a24',.4));c.fillStyle=rg;c.fill();
+ c.save();c.globalCompositeOperation='lighter';for(let i=0;i<70;i++){const k=R()*60|0,p=L[k],q=Rr[k],w=(q[0]-p[0])*(.1+R()*.3);c.fillStyle=ca(P.sun,.08+R()*.18);c.fillRect(p[0]+(q[0]-p[0])*R(),p[1],w,(1+p[2]*3)*u)}c.restore();
+ const trees=[];for(let i=0;i<46;i++){const t=R()**1.4,k=Math.min(60,Math.round(t*60)),side=R()<.5,p=side?L[k]:Rr[k],off=(15+R()*140)*u*(.3+t);trees.push([side?p[0]-off:p[0]+off,p[1],t])}trees.sort((a,b)=>a[2]-b[2]);
+ for(const [x,y,t] of trees){const h=(28+t*440)*u,col=mh(mh(P.haze,'#3a5a3a',.5),'#0f2414',.2+t*.75);R()<.5?pine(c,x,y,h,col):rtree(c,x,y,h*.8,col,R)}
+ c.strokeStyle=ca('#0c1f10',.6);c.lineWidth=2*u;for(let i=0;i<120;i++){const x=R()*W,y=H-R()*H*.08,h=(20+R()*50)*u;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+(R()-.5)*20*u,y-h*.6,x+(R()-.5)*30*u,y-h);c.stroke()}return H*.9},
+shajar(c,W,H,P,R,u){const P2={...P,sky:[mh(P.sky[0],P.haze,.35),mh(P.sky[1],P.haze,.3),P.haze]};sky(c,W,H,P2,H*.9);const sx=W*(.3+R()*.4),sy=H*(.14+R()*.12);sunAt(c,sx,sy,30*u,P);rays(c,W,H,sx,sy,P,R);
+ for(let k=0;k<6;k++){const t=k/5,base=H*(.42+t*.5),hm=H*(.12+t*.3),col=mh(mh(P.haze,'#2c4a3a',.35),mh(P.land,'#0d1f17',.5),t),n=Math.round(1080/(22+t*90));for(let i=0;i<n;i++)pine(c,(i+R()*.8)*W/n,base+R()*H*.02,hm*(.55+R()*.5),col);c.fillStyle=col;c.fillRect(0,base,W,H-base+5);if(k<5)fog(c,W,base,H*.06,P.haze,.45-t*.25)}return H*.92},
+ward(c,W,H,P,R,u){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,mh(P.sky[2],P.haze,.3));g.addColorStop(.5,mh('#8db37a',P.haze,.45));g.addColorStop(1,mh('#2f5a32',P.land,.25));c.fillStyle=g;c.fillRect(0,0,W,H);glow(c,W*(R()<.5?.15:.85),H*.12,W*.8,P.sun,.6);
+ blurred(c,W,H,26*u,x=>{for(let i=0;i<40;i++){x.fillStyle=ca(R()<.65?mh('#6fa35a','#1e3d22',R()):'#ffffff',.25+R()*.35);circ(x,R()*W,H*(.2+R()*.85),(30+R()*120)*u)}});
+ c.save();c.globalCompositeOperation='screen';for(let i=0;i<26;i++){c.fillStyle=ca(P.sun,.08+R()*.15);circ(c,R()*W,R()*H*.6,(10+R()*40)*u)}c.restore();
+ const set=FLS[R()*FLS.length|0],kind=R()*4|0;blurred(c,W,H,7*u,x=>{for(let i=0;i<7;i++)flower(x,R()*W,H*(.3+R()*.35),(40+R()*45)*u,set,R,kind)});
+ const n=4+(R()*4|0),items=[];for(let i=0;i<n;i++){const edge=i%2?1:0;items.push({x:W*(.06+.88*(i+.5)/n)+(R()-.5)*70*u,y:H*(.62+R()*.3),r:(75+R()*75)*u})}
+ for(const it of items){c.strokeStyle='#2e5a2a';c.lineWidth=7*u;c.beginPath();const bx=it.x+(R()-.5)*120*u;c.moveTo(bx,H+10);c.quadraticCurveTo(bx+(R()-.5)*90*u,(H+it.y)/2,it.x,it.y);c.stroke();const lx=(bx+it.x)/2,ly=(H+it.y)/2;c.fillStyle=mh('#3f7a35','#1d3d1a',R());c.beginPath();c.ellipse(lx+(R()<.5?-1:1)*40*u,ly,62*u,18*u,(R()-.5)*1.4,0,TAU);c.fill()}
+ for(const it of items)flower(c,it.x,it.y,it.r,set,R,kind);return H*.95},
+matar(c,W,H,P,R,u){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,mh(P.sky[0],'#2b3440',.55));g.addColorStop(1,mh(P.haze,'#4b5a60',.55));c.fillStyle=g;c.fillRect(0,0,W,H);
+ blurred(c,W,H,30*u,x=>{for(let i=0;i<26;i++){x.fillStyle=ca(mh('#2f4a3a','#1a2630',R()),.55);circ(x,R()*W,H*(.35+R()*.7),(60+R()*160)*u)}for(let i=0;i<10;i++){x.fillStyle=ca(R()<.5?P.acc:'#ffffff',.25+R()*.3);circ(x,R()*W,H*(.2+R()*.6),(12+R()*30)*u)}});
+ glow(c,W*.5,H*.2,W*.7,'#ffffff',.16);c.strokeStyle='rgba(255,255,255,.2)';c.lineWidth=1.3*u;c.beginPath();const sl=.12+R()*.1;for(let i=0;i<420;i++){const x=R()*W,y=R()*H,L=(30+R()*70)*u;c.moveTo(x,y);c.lineTo(x-L*sl,y+L)}c.stroke();
+ for(let i=0;i<150;i++)drop(c,R()*W,R()*H,(2+R()**3*26)*u,u,R);return H*.9},
+sahra(c,W,H,P,R,u){const hz=H*(.55+R()*.08);sky(c,W,H,P,hz);streaks(c,W,H*.1,hz*.9,P,R,u,5);const sx=W*(.25+R()*.5),r=(55+R()*30)*u;sunAt(c,sx,hz-r*(.3+R()*2),r,P);
+ const sand=['#e9b97a','#d99a5b','#c47e45','#a8622f'],pk=1+(R()*2|0);let base=hz;
+ for(let k=0;k<4;k++){const t=k/3;base=hz+k*H*(.07+R()*.03);const amp=H*(.03+R()*.03+t*.03),ph=R()*6,f=1.5+R()*2,lit=mh(mh(sand[k],P.haze,.45-t*.35),P.sky[1],.12),sh=mh(lit,P.land,.35+t*.1),pts=[];
+  for(let x=-10;x<=W+10;x+=W/80)pts.push([x,base-Math.abs(Math.sin(x/W*f*Math.PI+ph))*amp-Math.sin(x/W*2.3+ph*2)*amp*.4]);
+  const g=c.createLinearGradient(sx<W/2?0:W,0,sx<W/2?W:0,0);g.addColorStop(0,lit);g.addColorStop(1,sh);poly(c,pts,H,g);
+  c.strokeStyle=ca(P.sun,.35-t*.15);c.lineWidth=2*u;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();
+  if(k>1){c.strokeStyle=ca(sh,.35);c.lineWidth=1.5*u;for(let i=0;i<14;i++){const y=base+R()*H*.08,x=R()*W,w=(60+R()*160)*u;c.beginPath();c.moveTo(x-w/2,y);c.quadraticCurveTo(x,y-6*u,x+w/2,y);c.stroke()}}
+  if(k===pk){const n=1+(R()*3|0),x0=W*(.15+R()*.7),col=mh(P.land,'#000000',.2);for(let i=0;i<n;i++){const x=x0+(i-n/2)*90*u+R()*40*u,p=pts[Math.max(0,Math.min(pts.length-1,Math.round((x+10)/(W/80))))];palm(c,x,p[1]+4*u,(240+R()*180)*u*(1+t*.4),col,(R()-.5)*.35,R)}}}
+ return base},
+ghaim(c,W,H,P,R,u){const hz=H*.9;sky(c,W,H,P,hz);const sx=W*(.2+R()*.6),sy=H*(.18+R()*.25);sunAt(c,sx,sy,36*u,P);rays(c,W,H,sx,sy,P,R);
+ const n=4+(R()*4|0);blurred(c,W,H,3*u,x=>{for(let i=0;i<n;i++)puff(x,R()*W,H*(.2+R()*.62),(200+R()*280)*u,P,R,mh('#ffffff',P.sun,.4))});
+ streaks(c,W,H*.6,hz,P,R,u,4);ridge(c,W,H,hz,H*.03,R,mh(P.haze,P.land,.6));birds(c,sx,sy+H*.1,3+(R()*3|0),R,u,ca(P.land,.6));return hz},
+buhayra(c,W,H,P,R,u){const hz=H*(.5+R()*.06);sky(c,W,H,P,hz);streaks(c,W,H*.06,hz*.8,P,R,u,5);const sx=W*(.25+R()*.5),sy=hz-H*(.1+R()*.15);sunAt(c,sx,sy,32*u,P);
+ ridge(c,W,H,hz-H*.16,H*.2,R,mh(P.haze,P.land,.25),8);ridge(c,W,H,hz-H*.07,H*.1,R,mh(P.haze,P.land,.5),8);
+ const tc=mh(P.land,'#0c1d16',.4),n=Math.round(1080/14);for(let i=0;i<n;i++)pine(c,i*W/n+R()*8*u,hz+1*u,(20+R()*55)*u,tc);
+ TMP.width=W;TMP.height=Math.ceil(hz);TMP.getContext('2d').drawImage(c.canvas,0,0,W,hz,0,0,W,hz);
+ c.save();c.translate(0,2*hz);c.scale(1,-1);c.globalAlpha=.8;c.filter=`blur(${2*u}px)`;c.drawImage(TMP,0,0);c.restore();
+ const g=c.createLinearGradient(0,hz,0,H);g.addColorStop(0,ca(P.water,.25));g.addColorStop(1,ca(mh(P.water,'#06131c',.5),.8));c.fillStyle=g;c.fillRect(0,hz,W,H-hz);
+ for(let i=0;i<130;i++){const t=R(),y=hz+t*(H-hz);c.fillStyle=ca('#ffffff',.05+R()*.1);c.fillRect(R()*W,y,(20+t*200)*u*R(),(1+t*2)*u)}c.fillStyle=ca(P.sun,.3);c.fillRect(0,hz,W,1.5*u);
+ if(R()<.6){c.strokeStyle=mh(P.land,'#000000',.3);c.lineWidth=4*u;for(let i=0;i<40;i++){const x=(R()<.5?R()*.25:1-R()*.25)*W,h=(80+R()*200)*u;c.beginPath();c.moveTo(x,H+5);c.quadraticCurveTo(x+(R()-.5)*40*u,H-h*.6,x+(R()-.5)*70*u,H-h);c.stroke()}}return hz},
+rabi(c,W,H,P0,R,u){const P={...P0,sky:[mh(P0.sky[0],'#2f7fcf',.5),mh(P0.sky[1],'#8cc6f0',.5),mh(P0.sky[2],'#eaf6ff',.4)]};const hz=H*(.5+R()*.08);sky(c,W,H,P,hz);
+ const sx=W*(R()<.5?.15:.85);sunAt(c,sx,H*.12,30*u,P);for(let i=0;i<3;i++)puff(c,R()*W,H*(.2+R()*.2),(160+R()*200)*u,P,R,'#ffffff');
+ ridge(c,W,H,hz-H*.03,H*.05,R,mh(P.haze,'#5f7f6a',.4),7);const gr=['#a8c66c','#7fae4f','#4f8a3a','#2f6a2e'];
+ for(let k=0;k<4;k++){const t=k/3,base=hz+k*H*(.06+R()*.03),amp=H*(.03+R()*.03),ph=R()*6,f=.8+R()*1.4,col=mh(gr[k],P.haze,.25-t*.2),pts=[];for(let x=-10;x<=W+10;x+=W/60)pts.push([x,base-Math.sin(x/W*f*Math.PI+ph)*amp]);
+  const g=c.createLinearGradient(0,base-amp,0,H);g.addColorStop(0,mh(col,'#ffffff',.12));g.addColorStop(1,mh(col,'#10240f',.35));
+  if(k===2){const x=W*(.2+R()*.6),p=pts[Math.round((x+10)/(W/60))]||pts[0];c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.ellipse(x+40*u,p[1]+6*u,130*u,18*u,0,0,TAU);c.fill();poly(c,pts,H,g);rtree(c,x,p[1]+8*u,(190+R()*120)*u,mh('#24461f',P.land,.2),R)}else poly(c,pts,H,g)}
+ const fc=FLS[R()*FLS.length|0];for(let i=0;i<560;i++){const t=R(),y=hz+H*.2+t*(H-hz-H*.2),r=(1.5+t*t*9)*u;c.fillStyle=ca(fc[R()*3|0],.85);circ(c,R()*W,y,r)}return hz+H*.1}
+};
+function fri(c,W,H,P,R,u){const col=mh(P.land,'#000000',.3),y=H*.86;glow(c,W/2,y-H*.1,W*.5,P.acc,.25);ridge(c,W,H,y,H*.025,R,col,6);mosque(c,W*(.3+R()*.4),y+H*.012,(85+R()*35)*u,col);friFrame(c,W,H,P,u)}
+function friFrame(c,W,H,P,u){c.strokeStyle=ca(P.acc,.6);c.lineWidth=2*u;const m=28*u;c.strokeRect(m,m,W-2*m,H-2*m);c.strokeStyle=ca(P.acc,.35);c.strokeRect(m+10*u,m+10*u,W-2*m-20*u,H-2*m-20*u);c.fillStyle=ca(P.acc,.85);for(const [x,y] of[[m,m],[W-m,m],[m,H-m],[W-m,H-m]])star8(c,x,y,18*u)}
+function vign(c,W,H){const g=c.createRadialGradient(W/2,H*.45,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.32)');c.fillStyle=g;c.fillRect(0,0,W,H)}
+let NOISE;function grain(c,W,H){if(!NOISE){NOISE=document.createElement('canvas');NOISE.width=NOISE.height=200;const x=NOISE.getContext('2d'),d=x.createImageData(200,200);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0)}c.save();c.globalAlpha=.05;c.globalCompositeOperation='overlay';c.fillStyle=c.createPattern(NOISE,'repeat');c.fillRect(0,0,W,H);c.restore()}
+
+/* ---------- كتابة النص على البطاقة ---------- */
+function wrap(c,txt,maxW){const ws=txt.split(/\s+/),out=[];let cur='';for(const w of ws){const t=cur?cur+' '+w:w;if(cur&&c.measureText(t).width>maxW){out.push(cur);cur=w}else cur=t}if(cur)out.push(cur);return out}
+function rr(c,x,y,w,h,r){c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h)}
+function overlay(c,W,H,o,u,bg){
+ let g=c.createLinearGradient(0,0,0,H*.34);g.addColorStop(0,'rgba(0,0,0,.42)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W,H*.34);
+ g=c.createLinearGradient(0,H*.55,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.5)');c.fillStyle=g;c.fillRect(0,H*.55,W,H*.45);
+ c.save();c.direction='rtl';c.textAlign='center';c.textBaseline='middle';
+ const tall=H/W>1.5,F=TFONT[o.font];let fs=F.z*u;const setF=()=>c.font=`700 ${fs}px ${F.f}`;setF();while(c.measureText(o.greet).width>W*.86&&fs>30*u){fs*=.93;setF()}
+ const gy=H*(tall?.13:.115);const gg=c.createLinearGradient(0,gy-fs/2,0,gy+fs/2);gg.addColorStop(0,'#ffffff');gg.addColorStop(1,mh(o.acc,'#ffffff',.25));c.fillStyle=gg;
+ c.shadowColor='rgba(0,0,0,.6)';c.shadowBlur=22*u;c.shadowOffsetY=5*u;c.fillText(o.greet,W/2,gy);c.shadowColor='transparent';c.shadowBlur=0;c.shadowOffsetY=0;
+ const dy=gy+fs*.68;c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=2.5*u;c.beginPath();c.moveTo(W/2-150*u,dy);c.lineTo(W/2-24*u,dy);c.moveTo(W/2+24*u,dy);c.lineTo(W/2+150*u,dy);c.stroke();c.fillStyle=o.acc;star8(c,W/2,dy,14*u);
+ const T=o.text,isA=T.t==='a',body=isA?'﴿'+T.x+'﴾':T.x,light=o.lay===2,maxW=W*.74,maxH=H*(tall?.36:.33);let bs=(isA?66:58)*u,lines,lh;
+ for(;;){c.font=`700 ${bs}px Amiri,serif`;lines=wrap(c,body,maxW);lh=bs*1.7;if(lines.length*lh<=maxH||bs<26*u)break;bs*=.93}
+ const src=T.s?(isA?'سورة '+ar(T.s):T.s):'',labH=56*u,srcH=src?54*u:0,pad=42*u,bh=lines.length*lh,ph=labH+bh+srcH+pad*2,pw=W*.86,cy=H*(o.fri?.47:tall?.5:.53),py=cy-ph/2,px=(W-pw)/2;
+ if(o.lay===0){c.save();rr(c,px,py,pw,ph,36*u);c.clip();c.filter=`blur(${24*u}px)`;c.drawImage(bg,0,0,W,H);c.filter='none';c.fillStyle='rgba(8,18,22,.4)';c.fillRect(px,py,pw,ph);c.restore();rr(c,px,py,pw,ph,36*u);c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=2*u;c.stroke()}
+ else if(light){c.save();rr(c,px,py,pw,ph,36*u);c.fillStyle='rgba(255,251,242,.92)';c.shadowColor='rgba(0,0,0,.3)';c.shadowBlur=30*u;c.fill();c.restore();rr(c,px+12*u,py+12*u,pw-24*u,ph-24*u,28*u);c.strokeStyle=ca(o.acc,.9);c.lineWidth=2*u;c.stroke()}
+ const ly=py+pad+labH/2-8*u,lt=TYPE[T.t];c.font=`700 ${30*u}px Tajawal,sans-serif`;const lw=c.measureText(lt).width+48*u;rr(c,W/2-lw/2,ly-24*u,lw,48*u,24*u);c.fillStyle=light?'#134e40':o.acc;c.fill();c.fillStyle=light?'#ffffff':'#2a1c05';c.fillText(lt,W/2,ly+2*u);
+ c.font=`700 ${bs}px Amiri,serif`;c.fillStyle=light?'#1b2a24':'#ffffff';if(o.lay===1){c.shadowColor='rgba(0,0,0,.9)';c.shadowBlur=20*u;c.shadowOffsetY=3*u}
+ let y=py+pad+labH+lh/2;for(const l of lines){c.fillText(l,W/2,y);y+=lh}c.shadowColor='transparent';c.shadowBlur=0;c.shadowOffsetY=0;
+ if(src){c.font=`500 ${30*u}px Tajawal,sans-serif`;c.fillStyle=light?'#6b5320':'rgba(255,255,255,.88)';if(o.lay===1){c.shadowColor='rgba(0,0,0,.9)';c.shadowBlur=14*u}c.fillText(src,W/2,py+pad+labH+bh+srcH/2);c.shadowColor='transparent';c.shadowBlur=0}
+ const D=o.date,l1=D.wd+' '+D.hij,dyb=H-(o.sign?165:(o.fri?118:120))*u;c.font=`800 ${40*u}px Tajawal,sans-serif`;const w1=c.measureText(l1).width;c.font=`500 ${30*u}px Tajawal,sans-serif`;const w2=o.greg?c.measureText(D.gr).width:0,bw=Math.max(w1,w2)+90*u,bh2=o.greg?114*u:72*u;
+ rr(c,W/2-bw/2,dyb-bh2/2,bw,bh2,Math.min(36*u,bh2/2));c.fillStyle='rgba(0,0,0,.42)';c.fill();c.strokeStyle=ca(o.acc,.75);c.lineWidth=2*u;c.stroke();
+ c.fillStyle='#ffffff';c.font=`800 ${40*u}px Tajawal,sans-serif`;c.fillText(l1,W/2,o.greg?dyb-21*u:dyb+2*u);if(o.greg){c.font=`500 ${30*u}px Tajawal,sans-serif`;c.fillStyle='rgba(255,255,255,.85)';c.fillText(D.gr,W/2,dyb+28*u)}
+ if(o.sign){c.font=`500 ${28*u}px Tajawal,sans-serif`;c.fillStyle='rgba(255,255,255,.85)';c.shadowColor='rgba(0,0,0,.8)';c.shadowBlur=10*u;c.fillText(o.sign,W/2,H-(o.fri?62:52)*u)}
+ c.restore()}
+
+/* ---------- البطاقات ---------- */
+let PH=[];const BM={};
+function spec(key){const [k,v]=key.split(':'),ov=OV[key]||{},i=k==='p'?Math.max(0,PH.findIndex(p=>p.id===v)):+v;
+ const seed=(BASE*2654435761+i*7919+(k==='f'?55555:k==='p'?99991:0))>>>0,fset=k==='f'||(k==='p'&&ov.fri),TS=fset?TF:TM,GS=fset?GF:GM,R=rng(seed^0x9e3779b9);
+ const P=fset?PALF[(i+BASE)%PALF.length]:PAL[(i*3+BASE)%PAL.length];
+ const j=i>>1,real=k!=='p'&&i%2===1,pi=real?(k==='m'?(j+BASE*37)%NM:NM+(j+BASE*7)%NF):-1;
+ return{k,i,id:v,seed,fset,TS,GS,real,pi,sc:real?null:k==='m'?CATS[j%10][0]:k==='f'?FRI_SC[j%6]:null,P,
+  ti:ov.ti??((i*29+BASE*7)%TS.length),gi:ov.gi??((i*3+BASE)%GS.length),lay:ov.lay??(R()*3|0),font:ov.font??(R()*4|0)}}
+const BG=document.createElement('canvas');
+const NM=250,NF=50,PB=new Map();
+async function photo(n){if(PB.has(n)){const b=PB.get(n);PB.delete(n);PB.set(n,b);return b}const r=await fetch('photos/f'+String(n).padStart(3,'0')+'.jpg');if(!r.ok)throw new Error('photo '+n);const b=await createImageBitmap(await r.blob());PB.set(n,b);if(PB.size>14){const [k0,b0]=PB.entries().next().value;PB.delete(k0);try{b0.close()}catch(e){}}return b}
+function cover(c,im,W,H){const sc=Math.max(W/im.width,H/im.height);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(im,(W-im.width*sc)/2,(H-im.height*sc)/2,im.width*sc,im.height*sc)}
+async function bmp(id){if(BM[id])return BM[id];const r=PH.find(p=>p.id===id);if(!r)return null;BM[id]=await createImageBitmap(r.blob);return BM[id]}
+async function draw(cv,key,W,H,thumb){const s=spec(key),u=W/1080;let im=null;if(s.k==='p')im=await bmp(s.id);else if(s.real){try{im=await photo(s.pi)}catch(e){s.real=false;s.sc=s.k==='m'?'ward':'rabi'}}
+ cv.width=W;cv.height=H;const c=cv.getContext('2d');c.save();
+ if(s.k==='p'){c.fillStyle='#223';c.fillRect(0,0,W,H);if(im)cover(c,im,W,H);if(s.fset)fri(c,W,H,s.P,rng(s.seed),u)}
+ else if(s.real){cover(c,im,W,H);const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,ca(s.P.sky[1],.12));g.addColorStop(1,ca(s.P.land,.18));c.fillStyle=g;c.fillRect(0,0,W,H);if(s.fset)friFrame(c,W,H,s.P,u)}
+ else{const R=rng(s.seed);SC[s.sc](c,W,H,s.P,R,u);if(s.k==='f')fri(c,W,H,s.P,R,u)}
+ vign(c,W,H);if(!thumb)grain(c,W,H);c.restore();
+ BG.width=W;BG.height=H;BG.getContext('2d').drawImage(cv,0,0);
+ overlay(c,W,H,{greet:s.GS[s.gi],text:s.TS[s.ti],lay:s.lay,font:s.font,acc:s.P.acc,date:DI,greg:S.greg,sign:S.sign.trim(),fri:s.fset},u,BG)}
+const toBlob=(cv,q=.92)=>new Promise(r=>cv.toBlob(r,'image/jpeg',q));
+
+/* ---------- المعرض ---------- */
+let tab='m',cat=-1;const TC={},grid=$('#grid'),TCV=document.createElement('canvas');let Q=[],busy=false;
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);Q.push(e.target);pump()}},{rootMargin:'500px'});
+async function pump(){if(busy)return;busy=true;while(Q.length){const el=Q.shift();if(!el.isConnected)continue;const k=el.dataset.k;if(!TC[k]){try{await draw(TCV,k,288,360,true);TC[k]=URL.createObjectURL(await toBlob(TCV,.82))}catch(e){console.error(e);continue}}const im=el.querySelector('img');if(im&&el.dataset.k===k){im.src=TC[k];im.onload=()=>im.classList.add('on')}await new Promise(r=>setTimeout(r,0))}busy=false}
+function clearThumbs(keys){for(const k of keys||Object.keys(TC)){if(TC[k])URL.revokeObjectURL(TC[k]);delete TC[k]}}
+function keys(){if(tab==='m')return[...Array(500).keys()].filter(i=>cat===-1||(cat===100?i%2===1:i%2===0&&(i>>1)%10===cat)).map(i=>'m:'+i);if(tab==='f')return[...Array(100).keys()].map(i=>'f:'+i);return PH.map(p=>'p:'+p.id)}
+function buildGrid(){io.disconnect();Q=[];const ks=keys();
+ grid.innerHTML=(tab==='p'?'<label class="th add" tabindex="0"><input type="file" id="phIn" accept="image/*" multiple hidden><span style="position:static;background:none;color:inherit"><b>+</b><br>أضف صورًا من جوالك</span></label>':'')+ks.map((k,n)=>`<button class="th" data-k="${k}" aria-label="بطاقة ${n+1}"><img alt=""><span>${ar(n+1)}</span></button>`).join('');
+ grid.querySelectorAll('.th[data-k]').forEach(el=>io.observe(el));
+ $('#cats').hidden=tab!=='m';
+ $('#meta').textContent=tab==='m'?(cat===-1?'٥٠٠ بطاقة: ٢٥٠ بصور حقيقية و٢٥٠ بتصاميم مرسومة — اضغط على أي بطاقة لتعديلها ومشاركتها':`${ar(ks.length)} بطاقة — اضغط على أي بطاقة لتعديلها ومشاركتها`):tab==='f'?'١٠٠ بطاقة جمعة مباركة: ٥٠ بصور حقيقية و٥٠ بتصاميم مرسومة':(PH.length?`${ar(PH.length)} صورة من جوالك تتحول إلى بطاقات بنفس النصوص والتاريخ`:'أضف صورك الخاصة (طبيعة، ورود، أي صورة) لتصبح بطاقات صباحية أو بطاقات جمعة.');
+ const pi=$('#phIn');if(pi)pi.onchange=e=>addPhotos([...e.target.files])}
+function chips(el,items,act,pick,cls){el.innerHTML=items.map((t,i)=>`<button class="chip" aria-pressed="${i===act}" data-i="${i}">${t}</button>`).join('');el.onclick=e=>{const b=e.target.closest('.chip');if(b)pick(+b.dataset.i)}}
+function drawCats(){chips($('#cats'),['الكل','صور حقيقية',...CATS.map(c=>c[1])],cat===-1?0:cat===100?1:cat+2,i=>{cat=i===0?-1:i===1?100:i-2;drawCats();buildGrid()})}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));buildGrid()});
+grid.onclick=e=>{const b=e.target.closest('.th[data-k]');if(b)openEd(b.dataset.k)};
+
+/* ---------- صوري (IndexedDB) ---------- */
+let dbp;const idb=()=>dbp||(dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('sabahiyat',1);r.onupgradeneeded=()=>r.result.createObjectStore('ph',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
+async function phAll(){try{const db=await idb();return await new Promise((res,rej)=>{const q=db.transaction('ph').objectStore('ph').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)})}catch(e){return[]}}
+async function phOp(fn){try{const db=await idb();fn(db.transaction('ph','readwrite').objectStore('ph'))}catch(e){}}
+async function addPhotos(files){toast('جاري إضافة الصور…');for(const f of files){try{const b=await createImageBitmap(f),sc=Math.min(1,1800/Math.max(b.width,b.height)),cv=document.createElement('canvas');cv.width=b.width*sc|0;cv.height=b.height*sc|0;cv.getContext('2d').drawImage(b,0,0,cv.width,cv.height);const blob=await toBlob(cv,.9),id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),rec={id,blob};PH.push(rec);phOp(s=>s.put(rec))}catch(e){}}toast(`أُضيفت ${ar(files.length)} صورة`);buildGrid()}
+
+/* ---------- المشاركة والحفظ ---------- */
+const CAP=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()?Capacitor.Plugins:null;
+async function nativeShare(blob,name){const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]);fr.readAsDataURL(blob)});const w=await CAP.Filesystem.writeFile({path:name,data:b64,directory:'CACHE'});await CAP.Share.share({files:[w.uri],dialogTitle:'مشاركة البطاقة'})}
+let DL=null;if(window.claude&&claude.use)claude.use('downloads').then(n=>{DL=n}).catch(()=>{});
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3600)}
+async function saveBlob(blob,name){if(CAP){try{toast('اختر «حفظ في الصور» أو الواتساب');await nativeShare(blob,name)}catch(e){}return}if(DL){try{await DL.save({filename:name,data:blob});toast('حُفظت الصورة في الجوال — افتح الواتساب وأرسلها من المعرض');return}catch(e){if(e&&e.code==='declined')return;if(e&&e.code==='host_unavailable'){toast('افتح الرابط في متصفح Chrome لحفظ الصورة');return}}}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('تم حفظ الصورة')}catch(e){toast('اضغط مطولًا على الصورة واختر «تنزيل الصورة»')}}
+async function shareBlob(blob,name){if(CAP){try{await nativeShare(blob,name)}catch(e){if(!/cancel/i.test(String(e&&e.message)))toast('تعذّرت المشاركة')}return}const file=new File([blob],name,{type:'image/jpeg'});try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e&&e.name==='AbortError')return}await saveBlob(blob,name)}
+const fname=k=>`${k.startsWith('f')?'jumuah':'sabah'}-${k.replace(':','-')}.jpg`;
+const FULL=document.createElement('canvas');
+async function fullBlob(key,fmt=0){await draw(FULL,key,1080,FMTS[fmt][1],false);return toBlob(FULL)}
+function plain(key){const s=spec(key),T=s.TS[s.ti];return`${s.GS[s.gi]} 🌸\n\n${T.t==='a'?'﴿'+T.x+'﴾':T.x}\n${T.s?(T.t==='a'?'[سورة '+T.s+']':T.s):''}\n\n${DI.wd} ${DI.hij}`}
+
+/* ---------- بطاقة اليوم ---------- */
+let fKey,fBlob=null,fCount=0;const FCV=document.createElement('canvas');
+async function feature(){fBlob=null;fKey=DI.fri?'f:'+((DI.doy+fCount*7)%100):'m:'+((DI.doy*37+fCount*53)%500);await draw(FCV,fKey,1080,1350,false);fBlob=await toBlob(FCV);const im=$('#fImg');if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(fBlob)}
+$('#fShare').onclick=async()=>{const b=fBlob||await fullBlob(fKey);shareBlob(b,fname(fKey))};
+$('#fSave').onclick=async()=>{const b=fBlob||await fullBlob(fKey);saveBlob(b,fname(fKey))};
+$('#fEdit').onclick=()=>openEd(fKey);$('#fNext').onclick=()=>{fCount++;feature()};
+
+/* ---------- المحرر ---------- */
+let ek=null,fmt=0,tf=0,eTok=0,eBlob=null;const ECV=document.createElement('canvas'),TFL=['الكل','آيات','أحاديث','أدعية'],TFK=[null,'a','h','d'];
+const setOv=(p)=>{OV[ek]={...(OV[ek]||{}),...p};saveS();clearThumbs([ek]);const el=grid.querySelector(`[data-k="${ek}"]`);if(el){el.querySelector('img').classList.remove('on');Q.unshift(el);pump()}edRender()};
+function openEd(k){ek=k;$('#ed').hidden=false;document.body.style.overflow='hidden';$('#edT').textContent=k.startsWith('f')?'بطاقة جمعة مباركة':k.startsWith('p')?'بطاقة من صوري':'بطاقة صباح الخير';edUI();edRender();$('#edX').focus()}
+function closeEd(){$('#ed').hidden=true;document.body.style.overflow='';ek=null}
+$('#edX').onclick=closeEd;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ek)closeEd()});
+function edUI(){const s=spec(ek),T=s.TS[s.ti];
+ const tx=$('#tx');tx.textContent=(T.t==='a'?'﴿'+T.x+'﴾':T.x);const sm=document.createElement('small');sm.textContent=TYPE[T.t]+(T.s?' — '+(T.t==='a'?'سورة '+ar(T.s):T.s):'');tx.appendChild(sm);
+ chips($('#tfCh'),TFL,tf,i=>{tf=i;edUI()});
+ chips($('#gCh'),s.GS,s.gi,i=>{setOv({gi:i});edUI()});
+ $('#kSec').hidden=s.k!=='p';$('#delSec').hidden=s.k!=='p';if(s.k==='p')chips($('#kCh'),['صباحية','جمعة مباركة'],s.fset?1:0,i=>{setOv({fri:i===1,ti:0,gi:0});edUI()});
+ chips($('#lCh'),LAYS,s.lay,i=>{setOv({lay:i});edUI()});chips($('#fCh'),TFONT.map(f=>f.n),s.font,i=>{setOv({font:i});edUI()});chips($('#zCh'),FMTS.map(f=>f[0]),fmt,i=>{fmt=i;edUI();edRender()});
+ $('#aWa').href='https://wa.me/?text='+encodeURIComponent(plain(ek))}
+function stepText(d){const s=spec(ek),L=s.TS.map((t,i)=>[t,i]).filter(([t])=>!TFK[tf]||t.t===TFK[tf]).map(x=>x[1]);if(!L.length)return;let p=L.indexOf(s.ti);p=d===0?L[Math.random()*L.length|0]:L[(p<0?0:(p+d+L.length)%L.length)];setOv({ti:p});edUI()}
+$('#tPrev').onclick=()=>stepText(-1);$('#tNext').onclick=()=>stepText(1);$('#tRnd').onclick=()=>stepText(0);
+function edRender(){const tok=++eTok;eBlob=null;$('#spin').hidden=false;requestAnimationFrame(async()=>{try{await draw(ECV,ek,1080,FMTS[fmt][1],false);const b=await toBlob(ECV);if(tok!==eTok)return;eBlob=b;const im=$('#pv');if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(b)}catch(e){console.error(e)}if(tok===eTok)$('#spin').hidden=true})}
+$('#aShare').onclick=async()=>{const b=eBlob||await fullBlob(ek,fmt);shareBlob(b,fname(ek))};
+$('#aSave').onclick=async()=>{const b=eBlob||await fullBlob(ek,fmt);saveBlob(b,fname(ek))};
+$('#aCopy').onclick=async()=>{try{await navigator.clipboard.writeText(plain(ek));toast('تم نسخ النص — الصقه في الواتساب')}catch(e){toast('تعذّر النسخ في هذا المتصفح')}};
+$('#delPh').onclick=()=>{const id=ek.split(':')[1];PH=PH.filter(p=>p.id!==id);delete BM[id];phOp(s=>s.delete(id));closeEd();buildGrid();toast('حُذفت الصورة')};
+
+/* ---------- الإعدادات ---------- */
+function refreshAll(){DI=dinfo();BASE=DI.hy+S.off*1000;$('#tWd').textContent=DI.wd+(S.day?' (غدًا)':'');$('#tHj').textContent=DI.hij;$('#tGr').textContent=DI.gr;
+ $('#adjV').textContent=(S.adj>0?'+':'')+ar(S.adj);$('#adjD').textContent='التاريخ المعتمد: '+DI.hij;
+ $('#yrInfo').textContent=`مجموعة سنة ${ar(DI.hy)}هـ${S.off?' — تجديد رقم '+ar(S.off):''}. تتغير كل الصور تلقائيًا مع بداية السنة الهجرية الجديدة، ويمكنك تجديدها الآن.`;
+ chips($('#dayCh'),['اليوم','غدًا'],S.day,i=>{S.day=i;saveS();refreshAll()});
+ $('#greg').checked=S.greg;$('#sign').value=S.sign;clearThumbs();buildGrid();feature()}
+$('#adjM').onclick=()=>{S.adj=Math.max(-2,S.adj-1);saveS();refreshAll()};$('#adjP').onclick=()=>{S.adj=Math.min(2,S.adj+1);saveS();refreshAll()};
+$('#greg').onchange=e=>{S.greg=e.target.checked;saveS();refreshAll()};
+let st;$('#sign').oninput=e=>{S.sign=e.target.value;saveS();clearTimeout(st);st=setTimeout(refreshAll,700)};
+$('#renew').onclick=()=>{S.off++;OV={};saveS();refreshAll();toast('تم تجديد ٦٠٠ بطاقة بتصاميم جديدة');scrollTo({top:0,behavior:'smooth'})};
+$('#reset').onclick=()=>{S.off=0;OV={};saveS();refreshAll();toast('عادت مجموعة هذه السنة الأصلية')};
+
+/* ---------- التشغيل ---------- */
+(async()=>{
+ const yk='sabahiyat.y';try{const y=+localStorage.getItem(yk);if(y&&y!==DI.hy){S.off=0;OV={};saveS()}localStorage.setItem(yk,DI.hy)}catch(e){}
+ if(DI.fri){tab='f';document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x.dataset.t==='f'))}
+ drawCats();
+ try{await Promise.race([Promise.all(['700 40px "Aref Ruqaa"','700 40px Amiri','700 40px "Reem Kufi"','700 40px "El Messiri"','800 40px Tajawal','500 40px Tajawal'].map(f=>document.fonts.load(f,'صباح الخير ١٢'))),new Promise(r=>setTimeout(r,4000))])}catch(e){}
+ PH=await phAll();refreshAll()})();
+if(!CAP&&'serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+let IP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();IP=e;$('#inst').hidden=false});$('#inst').onclick=async()=>{if(!IP)return;IP.prompt();await IP.userChoice.catch(()=>{});IP=null;$('#inst').hidden=true};
+}
+</script>
+<script src="shared.js"></script>
+<script>document.getElementById("openDate").onclick=()=>window.APPX&&APPX.openDate()</script>
+</body>
+</html>
